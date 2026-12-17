@@ -20,7 +20,12 @@
 7.  [Scopes of Variables](#7-scopes-of-variables)
 8.  [Constants](#8-constants)
 9.  [Shadowing](#9-shadowing)
-10. [Quick Review](#quick-review)
+10. [Getting Input with `read_line`](#10-getting-input-with-read_line)
+11. [Reading Numbers with `trim()` and `parse()`](#11-reading-numbers-with-trim-and-parse)
+12. [Splitting a String](#12-splitting-a-string)
+13. [Boolean Operators](#13-boolean-operators)
+14. [The `panic!` Macro](#14-the-panic-macro)
+15. [Quick Review](#quick-review)
 
 ------------------------------------------------------------------------
 
@@ -567,6 +572,287 @@ string slice, a trimmed string slice, and finally an unsigned integer.
     Shadowing](https://doc.rust-lang.org/book/ch03-01-variables-and-mutability.html#shadowing)
 
 ------------------------------------------------------------------------
+
+## 10. Getting Input with `read_line`
+
+### Explanation
+
+Rust reads terminal input through `std::io::stdin()`. The `read_line()` method reads one line and appends it to a mutable `String`.
+
+It returns a `Result<usize>`: success contains the number of bytes read, while failure contains an input error. In beginner examples, `.expect()` is a convenient way to stop with a message if reading fails.
+
+**General syntax:**
+
+```rust
+use std::io;
+
+let mut input = String::new();
+io::stdin()
+    .read_line(&mut input)
+    .expect("Failed to read input");
+```
+
+- `String::new()` creates an empty, growable string.
+- `mut` is needed because `read_line()` modifies the string.
+- `&mut input` passes a mutable reference to it.
+
+### Example
+
+```rust
+use std::io;
+
+fn main() {
+    let mut name = String::new();
+
+    println!("Enter your name:");
+    io::stdin()
+        .read_line(&mut name)
+        .expect("Failed to read input");
+
+    println!("Hello, {name}!");
+}
+```
+
+### Exercises
+
+1. Ask the user to enter their city. Read it with `read_line()` and print a welcome message.
+2. Ask the user for their favorite programming language, store the input in a mutable `String`, and print it.
+
+### Main reference
+
+- [Rust Standard Library — `Stdin::read_line`](https://doc.rust-lang.org/std/io/struct.Stdin.html#method.read_line)
+- [The Rust Book — Accepting User Input](https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html)
+
+---
+
+## 11. Reading Numbers with `trim()` and `parse()`
+
+### Explanation
+
+`read_line()` reads text, even when the user enters digits. To use that input as a number, convert the string:
+
+1. `trim()` removes whitespace at the beginning and end, including the newline from pressing Enter.
+2. `parse()` attempts to convert the text into the requested type.
+3. `expect()` handles a failed conversion by stopping the program with a message.
+
+**General syntax:**
+
+```rust
+let number: i32 = input.trim()
+    .parse()
+    .expect("Please enter a valid integer");
+```
+
+The target type must be known. A value such as `"hello"` cannot be parsed as an integer, so parsing can fail.
+
+### Example
+
+```rust
+use std::io;
+
+fn main() {
+    let mut input = String::new();
+
+    println!("Enter an integer:");
+    io::stdin()
+        .read_line(&mut input)
+        .expect("Failed to read input");
+
+    let number: i32 = input.trim()
+        .parse()
+        .expect("Please enter a valid integer");
+
+    println!("Your number plus 10 is: {}", number + 10);
+}
+```
+
+`.expect()` is useful for simple learning examples, but it terminates the program for invalid input. Later, learn to handle errors more gracefully with `match` and `Result`.
+
+### Exercises
+
+1. Ask the user for two integers, parse them as `i32`, add them, and print the sum.
+2. Ask for a distance in meters, parse it as `f64`, convert it to centimeters, and print the result.
+
+### Main reference
+
+- [Rust Standard Library — `str::trim`](https://doc.rust-lang.org/std/primitive.str.html#method.trim)
+- [Rust Standard Library — `str::parse`](https://doc.rust-lang.org/std/primitive.str.html#method.parse)
+- [The Rust Book — Parsing a Guess](https://doc.rust-lang.org/book/ch02-00-guessing-game-tutorial.html)
+
+---
+
+## 12. Splitting a String
+
+### Explanation
+
+The `split()` method divides a string slice into smaller pieces using a separator (called a **pattern**). It returns an iterator over those pieces, which you can process with a `for` loop or collect into a collection such as `Vec`.
+
+Examples:
+- `split(',')` separates comma-delimited values.
+- `split_whitespace()` separates text by whitespace.
+
+`split()` does not automatically trim spaces around each piece. Call `trim()` on each part if needed.
+
+### Example
+
+```rust
+fn main() {
+    let sensor_data = "12,25,31,18";
+
+    for value in sensor_data.split(',') {
+        println!("Sensor value: {value}");
+    }
+
+    let coordinates = "10.5, 20.7";
+    let parts: Vec<&str> = coordinates
+        .split(',')
+        .map(|part| part.trim())
+        .collect();
+
+    println!("X: {}", parts[0]);
+    println!("Y: {}", parts[1]);
+}
+```
+
+In the second example, `map()` trims each part and `collect()` gathers the results into a `Vec<&str>`.
+
+### Exercises
+
+1. Split `"red,green,blue"` using the comma and print each color on a separate line.
+2. Split `"12, 24, 36"`, trim each part, parse each as `i32`, and print the numbers.
+
+### Main reference
+
+- [Rust Standard Library — `str::split`](https://doc.rust-lang.org/std/primitive.str.html#method.split)
+- [Rust Standard Library — `str::split_whitespace`](https://doc.rust-lang.org/std/primitive.str.html#method.split_whitespace)
+
+---
+
+## 13. Boolean Operators
+
+### Explanation
+
+Boolean operators compare values or combine conditions. Their results are Boolean values: `true` or `false`.
+
+#### Comparison operators
+
+| Operator | Meaning | Example |
+|---|---|---|
+| `==` | Equal to | `age == 18` |
+| `!=` | Not equal to | `status != 0` |
+| `>` | Greater than | `speed > 50` |
+| `<` | Less than | `temperature < 80` |
+| `>=` | Greater than or equal to | `score >= 60` |
+| `<=` | Less than or equal to | `level <= 10` |
+
+#### Logical operators
+
+| Operator | Name | Meaning |
+|---|---|---|
+| `&&` | Logical AND | True only if both operands are true |
+| `||` | Logical OR | True if at least one operand is true |
+| `!` | Logical NOT | Reverses a Boolean value |
+
+Rust also has `&` and `|`, which are bitwise AND and OR for integer values. They can operate on Boolean values too, but unlike `&&` and `||`, they always evaluate both operands. Prefer `&&` and `||` for normal conditional logic.
+
+#### Lazy Boolean evaluation (short-circuiting)
+
+- `A && B`: if `A` is false, Rust skips evaluating `B`.
+- `A || B`: if `A` is true, Rust skips evaluating `B`.
+
+This is called **short-circuit evaluation**. It is useful when the second condition should only be evaluated if the first condition makes it safe or necessary.
+
+### Example
+
+```rust
+fn main() {
+    let age = 20;
+    let has_ticket = true;
+    let temperature = 25;
+
+    println!("Adult: {}", age >= 18);
+    println!("Not 16: {}", age != 16);
+
+    let can_enter = age >= 18 && has_ticket;
+    let needs_attention = temperature < 0 || temperature > 40;
+    let no_ticket = !has_ticket;
+
+    println!("Can enter: {can_enter}");
+    println!("Needs attention: {needs_attention}");
+    println!("No ticket: {no_ticket}");
+
+    // The right side is skipped when value is zero.
+    let value = 0;
+    let safe_to_divide = value != 0 && 100 / value > 2;
+    println!("Safe to divide: {safe_to_divide}");
+}
+```
+
+Because `value != 0` is false, `&&` skips the division and avoids dividing by zero.
+
+### Exercises
+
+1. Ask for a user's age and whether they have a ticket. Use `>=` and `&&` to determine whether they meet both conditions.
+2. Create two Boolean variables and print the results of `&&`, `||`, and `!`. Then create two integers and demonstrate bitwise `&` and `|`.
+
+### Main reference
+
+- [The Rust Book — Comparison Operators and Conditions](https://doc.rust-lang.org/book/ch03-05-control-flow.html)
+- [The Rust Reference — Operator expressions](https://doc.rust-lang.org/reference/expressions/operator-expr.html)
+
+---
+
+## 14. The `panic!` Macro
+
+### Explanation
+
+The `panic!` macro stops the current thread because the program has encountered an unrecoverable error.
+
+A panic can occur when:
+- Your code explicitly calls `panic!`.
+- An operation triggers a runtime panic, such as accessing an array with an out-of-range index.
+
+Use `panic!` when the program reaches a state that should never happen and cannot reasonably continue. Do not use it as the normal way to handle expected problems such as invalid user input. For recoverable errors, Rust provides `Result` and `Option`.
+
+**General syntax:**
+
+```rust
+panic!("An unexpected problem occurred");
+```
+
+You can include values in the message:
+
+```rust
+panic!("Invalid value: {value}");
+```
+
+### Example
+
+```rust
+fn main() {
+    let battery_level = 150;
+
+    if battery_level > 100 {
+        panic!("Invalid battery level: {battery_level}%");
+    }
+
+    println!("Battery level is valid.");
+}
+```
+
+When the battery level is greater than 100, the program panics and does not reach the final `println!`.
+
+### Exercises
+
+1. Create a variable for a motor's speed. If it exceeds a maximum allowed value, call `panic!` with a message containing the invalid speed.
+2. Create an array with three values. Try accessing an index outside its valid range and observe the runtime panic. Then correct the index.
+
+### Main reference
+
+- [The Rust Book — Unrecoverable Errors with `panic!`](https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html)
+- [Rust Standard Library — `panic!`](https://doc.rust-lang.org/std/macro.panic.html)
+
+---
 
 ## Quick Review
 
