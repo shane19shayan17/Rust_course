@@ -1,3 +1,5 @@
+use std::io::Write;
+
 fn main() {
     // example 1.1 : Declare variables for a student's name, age, and grade. Choose suitable types and print their values
     let name: String = String::from("shayan");
@@ -123,4 +125,137 @@ fn main() {
     let str_number: i32 = str_number.parse::<i32>().expect("Invalid number");
 
     println!("integer value of str number {str_number}");
+
+    // example 10.1 : Ask the user to enter their city. Read it with read_line() and print a welcome message.
+    println!("enter city : ");
+    let mut city: String = String::new();
+    let _ = std::io::stdin().read_line(&mut city).expect("error");
+
+    println!("welcome to {}", city);
+
+    // example 10.2 : Ask the user for their favorite programming language, store the input in a mutable String, and print it.
+    print!("enter your favorite programming language : ");
+    std::io::stdout()
+        .flush()
+        .expect("can not flush the buffer !");
+
+    let mut fav_language: String = String::new();
+
+    std::io::stdin()
+        .read_line(&mut fav_language)
+        .expect("can not read the input !");
+
+    println!("favorite language is : {}", fav_language);
+
+    // example 11.1 : Ask the user for two integers, parse them as i32, add them, and print the sum.
+    let mut str_input_1: String = String::new();
+    let mut str_input_2: String = String::new();
+
+    println!("enter two number : ");
+
+    let _ = std::io::stdin()
+        .read_line(&mut str_input_1)
+        .expect("can not read the input !");
+    let _ = std::io::stdin()
+        .read_line(&mut str_input_2)
+        .expect("can not read the input !");
+
+    let num_1: i32 = str_input_1
+        .trim()
+        .parse::<i32>()
+        .expect("can not parse the the input as number !");
+    let num_2: i32 = str_input_2
+        .trim()
+        .parse::<i32>()
+        .expect("can not parse the the input as number !");
+
+    println!("sum of input 1 and input 2 => {}", num_1 + num_2);
+
+    // example 11.2 : Ask for a distance in meters, parse it as f64, convert it to centimeters, and print the result.
+    println!("enter a number as meter : ");
+
+    let mut str_input_3: String = String::new();
+    let _ = std::io::stdin()
+        .read_line(&mut str_input_3)
+        .expect("can not read the input !");
+
+    let num_1: f64 = str_input_3
+        .trim()
+        .parse::<f64>()
+        .expect("can not parse the the input as number !")
+        * 100.0;
+
+    println!("centimeters : {}", num_1);
+
+    // example 12.1 : Split "red,green,blue" using the comma and print each color on a separate line.
+    let colors: String = String::from("red,green,blue");
+    let mut color = colors.split(",");
+    println!(
+        "color 1 : {}",
+        color
+            .next()
+            .expect("there are nothing to split and iterate")
+    );
+    println!(
+        "color 2 : {}",
+        color
+            .next()
+            .expect("there are nothing to split and iterate")
+    );
+    println!(
+        "color 3 : {}",
+        color
+            .next()
+            .expect("there are nothing to split and iterate")
+    );
+
+    // example 12.2 : Split "12, 24, 36", trim each part, parse each as i32, and print the numbers.
+    let numbers: String = String::from("12, 24, 36");
+    let mut number = numbers.split(',');
+
+    let mut trimmed_number: i32 = number
+        .next()
+        .expect("there are nothing to split and iterate")
+        .trim()
+        .parse::<i32>()
+        .expect("can not convert to i32");
+    println!("number 1 : {}", trimmed_number);
+
+    trimmed_number = number
+        .next()
+        .expect("there are nothing to split and iterate")
+        .trim()
+        .parse::<i32>()
+        .expect("can not convert to i32");
+    println!("number 2 : {}", trimmed_number);
+
+    trimmed_number = number
+        .next()
+        .expect("there are nothing to split and iterate")
+        .trim()
+        .parse::<i32>()
+        .expect("can not convert to i32");
+    println!("number 3 : {}", trimmed_number);
+
+    // example 13.1 : Ask for a user's age and whether they have a ticket. Use >= and && to determine whether they meet both conditions.
+
+    println!("enter your age :");
+    let mut age: String = String::new();
+    let _ = std::io::stdin()
+        .read_line(&mut age)
+        .expect("can not read !");
+
+    let age: i32 = age.trim().parse::<i32>().expect("can not parse to i32");
+    let has_ticket: bool = true;
+
+    println!("the condition is : {}", (age > 18) && has_ticket);
+
+    // example 13.2 : Create two Boolean variables and print the results of &&, ||, and !. Then create two integers and demonstrate bitwise & and |.
+    let t: bool = true;
+    let f: bool = false;
+    println!("&& ---> {}", t && f);
+    println!("|| ---> {}", t || f);
+    println!("! true ---> {}", !t);
+    println!("101 | 111 ---> {}", 0b101 | 0b111);
+    println!("101 & 111 ---> {}", 0b101 & 0b111);
 }
